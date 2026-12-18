@@ -1,5 +1,7 @@
 # Proxy SOCKS5 qua mạng P2P (iroh)
 
+Repo: <https://github.com/TranQuy-lab/p2p-socks5-iroh>
+
 Hai máy tự tìm nhau chỉ bằng **một chuỗi `SECRET` chung** — không cần copy/paste ticket, không cần mở cổng hay địa chỉ IP công khai ở Máy 2. Máy 1 mở cổng **SOCKS5 tại `127.0.0.1:1080`**; toàn bộ lưu lượng được đóng gói trong đường hầm mã hóa P2P của [iroh](https://iroh.computer) tới Máy 2, rồi Máy 2 mới mở kết nối ra Internet.
 
 - **Xác thực 2 chiều**: khóa Ed25519 dẫn xuất từ `SECRET` (server kiểm tra đúng client, client chỉ kết nối đúng server).
