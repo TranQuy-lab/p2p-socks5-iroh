@@ -18,8 +18,14 @@ Hai máy tự tìm nhau chỉ bằng **một chuỗi `SECRET` chung** — không
 ├── scripts/
 │   ├── 1-Bat-Va-Tu-Khoi-Dong.bat   # bật Máy 2 chạy ngầm + tự chạy cùng Windows
 │   └── 2-Tat-Va-Go-Bo.bat          # tắt Máy 2 + gỡ tự khởi động
-├── tests/test_e2e.py    # smoke test end-to-end
-└── docs/BAO-CAO-LAP-TRINH-MANG.md / .docx
+├── hardened/            # bản gia cố: common.py (Ed25519 tọa độ mở rộng, scrypt), server.py, client_patch.py
+├── tests/
+│   ├── test_e2e.py      # smoke test end-to-end
+│   └── test_hardened.py # RFC 8032, bộ lọc 40 ca IP, IrohBufReader, CSRF hook
+└── docs/
+    ├── BAO-CAO-LAP-TRINH-MANG.md / .docx   # báo cáo đồ án (6 chương, 5 bảng, 10 hình)
+    ├── build_docx.py                       # build lại .docx từ file .md
+    └── figs/                               # 10 hình PNG + make_figures.py
 ```
 
 ## Chạy từ mã nguồn
@@ -73,6 +79,15 @@ python tests/test_e2e.py
 ```
 
 Test khởi động `server.py`, bật `ClientEngine`, kiểm tra: kết nối bằng đúng SECRET, 7 đích nội bộ bị chặn với mã `0x02`, `example.com:80` trả HTTP 200 qua đường hầm, `/api/status` hoạt động, POST từ Origin lạ bị 403, tắt proxy sạch, SECRET sai không thể kết nối.
+
+```bash
+python tests/test_hardened.py     # không cần Internet (cần python-docx? không — chỉ stdlib + iroh)
+```
+
+## Báo cáo đồ án và bản gia cố
+
+- Báo cáo: [docs/BAO-CAO-LAP-TRINH-MANG.docx](docs/BAO-CAO-LAP-TRINH-MANG.docx) (nguồn [.md](docs/BAO-CAO-LAP-TRINH-MANG.md), build lại bằng `python3 docs/build_docx.py`; cần `python-docx`; hình sinh bằng `python3 docs/figs/make_figures.py` — cần `matplotlib`, `numpy`).
+- Thư mục `hardened/` chứa bản rà soát nâng cấp: Ed25519 tọa độ mở rộng (nhanh ~51,5×), KDF scrypt (~48.900× chi phí dò), bảng chặn IPv4/IPv6 tường minh (bộ test 40/40 so với 37/40), giới hạn thời gian/số luồng, bán đóng TCP đúng cách, CSRF token + giới hạn body cho Dashboard. Xem [hardened/README.md](hardened/README.md) — lưu ý bản gia cố đổi ALPN/KDF nên phải dùng `hardened/common.py` ở **cả hai máy**.
 
 ## Hạn chế đã biết
 
